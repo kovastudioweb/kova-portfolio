@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Frame by Kabir — Editorial Wedding &amp; Portrait Films</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#080808; --surface:#121212; --text:#F5F3EE; --muted:#9A958C; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Inter',system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.5; }
+  h1, h2, .serif { font-family:'Instrument Serif',Georgia,serif; font-weight:400; }
+  nav { display:flex; justify-content:space-between; align-items:center; padding:26px 6vw; border-bottom:1px solid rgba(255,255,255,0.09); }
+  .logo { font-family:'Instrument Serif',serif; font-size:28px; letter-spacing:0.02em; }
+  .nav-cta { font-size:12px; letter-spacing:0.18em; text-transform:uppercase; color:var(--text); text-decoration:none; border:1px solid rgba(255,255,255,0.3); padding:10px 22px; }
+
+  .hero { padding:88px 6vw 60px; max-width:1100px; }
+  .hero small { color:var(--muted); letter-spacing:0.26em; text-transform:uppercase; font-size:11px; }
+  .hero h1 { font-size:clamp(54px,8vw,112px); line-height:0.94; margin:18px 0 26px; }
+  .hero h1 em { font-style:italic; color:#D8C6A5; }
+  .hero p { color:var(--muted); max-width:520px; font-size:16px; }
+
+  .gallery { padding:20px 6vw 90px; display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+  .frame { background:var(--surface); overflow:hidden; cursor:pointer; position:relative; border:1px solid rgba(255,255,255,0.06); }
+  .frame svg { width:100%; display:block; aspect-ratio:4/5; transition:transform .5s; }
+  .frame:hover svg { transform:scale(1.04); }
+  .frame-cap { position:absolute; bottom:0; left:0; right:0; padding:18px; background:linear-gradient(transparent,rgba(0,0,0,0.8)); font-size:13px; letter-spacing:0.08em; text-transform:uppercase; }
+
+  .lb { position:fixed; inset:0; background:rgba(0,0,0,0.92); display:none; place-items:center; z-index:50; padding:24px; }
+  .lb.open { display:grid; }
+  .lb-box { max-width:560px; width:100%; text-align:center; }
+  .lb-box button { margin-top:16px; background:#F5F3EE; color:#080808; border:none; padding:10px 24px; cursor:pointer; font-size:12px; letter-spacing:0.14em; text-transform:uppercase; }
+
+  footer { border-top:1px solid rgba(255,255,255,0.09); padding:34px 6vw; display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; font-size:12px; color:var(--muted); }
+  @media (max-width:860px) { .gallery { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+  <nav>
+    <div class="logo">Frame by Kabir</div>
+    <a href="#work" class="nav-cta">Inquire Dates</a>
+  </nav>
+  <section class="hero">
+    <small>Odisha &bull; Udaipur &bull; Worldwide</small>
+    <h1>Stories told in <em>quiet</em> light.</h1>
+    <p>Editorial wedding photography, 35mm film portraits, and documentary cinema for couples who value honest emotion over stiff poses.</p>
+  </section>
+
+  <section class="gallery" id="work"></section>
+
+  <div class="lb" id="lb" onclick="this.classList.remove('open')">
+    <div class="lb-box" onclick="event.stopPropagation()">
+      <div id="lbArt"></div>
+      <p id="lbCap" style="margin-top:14px;color:#D8C6A5;letter-spacing:0.14em;text-transform:uppercase;font-size:13px"></p>
+      <button onclick="document.getElementById('lb').classList.remove('open')">Close Frame</button>
+    </div>
+  </div>
+
+  <footer>
+    <span>&copy; 2026 Frame by Kabir &mdash; Concept Photography Portfolio</span>
+    <span>Designed in Sambalpur &bull; Portfolio Demo 12</span>
+  </footer>
+<script>
+const shots = [
+  { t:"Riya &amp; Siddharth &bull; Sambalpur", bg:"#1F1B17", a:"#D8C6A5", b:"#5A4733", shape:"arch" },
+  { t:"Golden Hour Vows &bull; Chilika", bg:"#262018", a:"#E3B778", b:"#6B4C2A", shape:"sun" },
+  { t:"Monsoon Editorial &bull; Puri", bg:"#14191D", a:"#A8BAC6", b:"#2D3A45", shape:"mist" },
+  { t:"Royal Courtyard &bull; Udaipur", bg:"#251717", a:"#E2B4A4", b:"#6E3B3B", shape:"arch" },
+  { t:"35mm Bridal Portrait", bg:"#191919", a:"#E6E2DC", b:"#4A4A4A", shape:"sun" },
+  { t:"Twilight Sangeet Film", bg:"#121621", a:"#C5B89A", b:"#2A354F", shape:"mist" }
+];
+function art(s) {
+  return `<svg viewBox="0 0 360 450" xmlns="http://www.w3.org/2000/svg">
+    <rect width="360" height="450" fill="${s.bg}"/>
+    <circle cx="180" cy="180" r="105" fill="${s.a}" fill-opacity="0.22"/>
+    <path d="M70 450 L70 190 A110 110 0 0 1 290 190 L290 450 Z" fill="none" stroke="${s.a}" stroke-opacity="0.55" stroke-width="1.5"/>
+    <circle cx="180" cy="195" r="46" fill="${s.a}" fill-opacity="0.72"/>
+    <rect x="0" y="340" width="360" height="110" fill="${s.b}" fill-opacity="0.5"/>
+    <circle cx="145" cy="312" r="16" fill="#0B0B0B"/><rect x="130" y="328" width="30" height="65" rx="12" fill="#0B0B0B"/>
+    <circle cx="212" cy="316" r="15" fill="#0B0B0B"/><path d="M192 332 L232 332 L244 405 L180 405 Z" fill="#0B0B0B"/>
+  </svg>`;
+}
+document.getElementById("work").innerHTML = shots.map((s,i) => `
+  <div class="frame" onclick="openLb(${i})">${art(s)}<div class="frame-cap">${s.t}</div></div>`).join("");
+function openLb(i) {
+  document.getElementById("lbArt").innerHTML = art(shots[i]);
+  document.getElementById("lbCap").innerHTML = shots[i].t;
+  document.getElementById("lb").classList.add("open");
+}
+</script>
+<a href="./" style="position:fixed;bottom:16px;right:16px;z-index:999;background:rgba(10,12,16,0.88);color:#D4AF6A;border:1px solid rgba(212,175,106,0.45);padding:8px 14px;border-radius:999px;font:600 12px/1 system-ui,sans-serif;text-decoration:none;backdrop-filter:blur(8px);box-shadow:0 8px 24px rgba(0,0,0,0.35)">&larr; All 15 Demos</a>
+</body>
+</html>

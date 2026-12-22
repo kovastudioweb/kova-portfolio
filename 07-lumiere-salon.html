@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lumière Atelier — Luxury Hair, Skin &amp; Bridal Salon</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,400&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blush: #FBF3EE;
+    --rose: #D9A7A0;
+    --plum: #3B202C;
+    --gold: #C8A26A;
+    --muted: #765B63;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', system-ui, sans-serif; background: var(--blush); color: var(--plum); line-height: 1.6; }
+  h1, h2, h3 { font-family: 'Playfair Display', Georgia, serif; }
+  nav {
+    display: flex; justify-content: space-between; align-items: center; padding: 20px 6vw;
+    border-bottom: 1px solid rgba(59,32,44,0.1);
+  }
+  .logo { font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 700; font-style: italic; color: var(--plum); }
+  .book-nav { background: var(--plum); color: var(--blush); border: none; padding: 11px 24px; border-radius: 999px; font-size: 13px; cursor: pointer; text-decoration: none; }
+
+  .hero { padding: 64px 6vw 80px; display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+  .tag { display: inline-block; color: var(--gold); font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; font-weight: 700; margin-bottom: 16px; }
+  .hero h1 { font-size: clamp(44px, 5.8vw, 76px); line-height: 1.03; margin-bottom: 22px; }
+  .hero h1 em { color: #A66564; font-weight: 400; }
+  .hero p { color: var(--muted); font-size: 16px; max-width: 460px; margin-bottom: 30px; }
+  .hero-btns { display: flex; gap: 14px; flex-wrap: wrap; }
+  .btn-p { background: var(--plum); color: var(--blush); padding: 14px 30px; border-radius: 999px; text-decoration: none; font-size: 14px; font-weight: 500; }
+  .btn-o { border: 1px solid var(--plum); color: var(--plum); padding: 14px 26px; border-radius: 999px; text-decoration: none; font-size: 14px; }
+
+  .arch-frame {
+    border-radius: 260px 260px 24px 24px; overflow: hidden;
+    background: linear-gradient(160deg, #EED6CC 0%, #D9A7A0 50%, #7C4452 100%);
+    padding: 28px; box-shadow: 0 30px 60px rgba(59,32,44,0.16);
+  }
+  .arch-frame svg { width: 100%; display: block; border-radius: 220px 220px 12px 12px; }
+
+  .menu { padding: 80px 6vw; background: #fff; }
+  .menu-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 40px; margin-top: 38px; }
+  .cat h3 { font-size: 28px; border-bottom: 1px solid rgba(59,32,44,0.14); padding-bottom: 10px; margin-bottom: 18px; }
+  .srv { display: flex; justify-content: space-between; align-items: baseline; padding: 12px 0; border-bottom: 1px dashed rgba(59,32,44,0.12); gap: 16px; }
+  .srv strong { font-weight: 600; }
+  .srv small { display: block; color: var(--muted); font-size: 13px; }
+  .srv span { color: var(--plum); font-weight: 700; white-space: nowrap; }
+
+  .bridal {
+    padding: 84px 6vw; background: var(--plum); color: var(--blush);
+    display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 40px; align-items: center;
+  }
+  .bridal h2 { font-size: clamp(34px, 4.4vw, 56px); margin-bottom: 16px; }
+  .bridal p { color: rgba(251,243,238,0.78); max-width: 520px; }
+  .b-card { background: rgba(255,255,255,0.08); border: 1px solid rgba(200,162,106,0.4); border-radius: 20px; padding: 28px; }
+  .b-card strong { font-family: 'Playfair Display', serif; font-size: 36px; color: var(--gold); display: block; }
+  footer { padding: 32px 6vw; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; font-size: 13px; color: var(--muted); border-top: 1px solid rgba(59,32,44,0.1); }
+  @media (max-width: 900px) {
+    .hero, .menu-grid, .bridal { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+  <nav>
+    <div class="logo">Lumière Atelier</div>
+    <a href="#services" class="book-nav">Book Appointment</a>
+  </nav>
+
+  <section class="hero">
+    <div>
+      <span class="tag">Hair &bull; Skin &bull; Bridal Studio</span>
+      <h1>Soft radiance, <em>effortlessly</em> styled.</h1>
+      <p>A serene sanctuary in Sambalpur specializing in luminous HD bridal glam, precision balayage, and clinical-grade glass-skin facials.</p>
+      <div class="hero-btns">
+        <a href="#services" class="btn-p">Service Menu</a>
+        <a href="#bridal" class="btn-o">Bridal Packages</a>
+      </div>
+    </div>
+    <div class="arch-frame">
+      <svg viewBox="0 0 440 480" xmlns="http://www.w3.org/2000/svg">
+        <rect width="440" height="480" fill="#F4DFD7"/>
+        <!-- Backlit brass arch mirror -->
+        <path d="M90 480 L90 190 A130 130 0 0 1 350 190 L350 480 Z" fill="none" stroke="#C8A26A" stroke-width="8"/>
+        <path d="M104 480 L104 196 A116 116 0 0 1 336 196 L336 480 Z" fill="#FAF0EA"/>
+        <circle cx="220" cy="180" r="88" fill="#E9BFAF" fill-opacity="0.45"/>
+        <!-- Minimalist botanical stems -->
+        <path d="M140 460 Q165 350 130 270" fill="none" stroke="#7A524D" stroke-width="3"/>
+        <ellipse cx="126" cy="285" rx="18" ry="8" transform="rotate(-35 126 285)" fill="#D9A7A0"/>
+        <ellipse cx="152" cy="315" rx="20" ry="8" transform="rotate(28 152 315)" fill="#C8A26A" fill-opacity="0.7"/>
+        <rect x="70" y="420" width="300" height="60" fill="#3B202C"/>
+        <rect x="190" y="388" width="60" height="32" rx="8" fill="#C8A26A"/>
+      </svg>
+    </div>
+  </section>
+
+  <section class="menu" id="services">
+    <h2 style="font-size:clamp(34px,4vw,52px)">Signature Menu</h2>
+    <div class="menu-grid">
+      <div class="cat">
+        <h3>Hair Studio</h3>
+        <div class="srv"><div><strong>Precision Cut &amp; Blowout</strong><small>Consultation, wash &amp; silk finish</small></div><span>&#8377;1,200</span></div>
+        <div class="srv"><div><strong>Dimensional Balayage</strong><small>Hand-painted gloss + bond repair</small></div><span>&#8377;6,500</span></div>
+        <div class="srv"><div><strong>Keratin Smooth Therapy</strong><small>Humidity-proof 4-month shine</small></div><span>&#8377;5,200</span></div>
+      </div>
+      <div class="cat">
+        <h3>Skin &amp; Glow</h3>
+        <div class="srv"><div><strong>Hydra-Luxe Glass Facial</strong><small>75 min deep hydration ritual</small></div><span>&#8377;3,200</span></div>
+        <div class="srv"><div><strong>Bridal Pre-Glow Peel</strong><small>Gentle brightening &amp; LED calm</small></div><span>&#8377;2,800</span></div>
+        <div class="srv"><div><strong>Gel Manicure &amp; Art</strong><small>Russian cuticle prep + builder gel</small></div><span>&#8377;1,400</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bridal" id="bridal">
+    <div>
+      <span class="tag" style="color:var(--gold)">2026 &ndash; 2027 Wedding Dates Open</span>
+      <h2>Your bridal look, timeless on camera and in person.</h2>
+      <p>Includes private skin prep consultation, saree/dupatta draping, custom floral hair styling, and a luxury touch-up kit.</p>
+    </div>
+    <div class="b-card">
+      <small style="letter-spacing:0.15em;text-transform:uppercase;color:#D9A7A0">Signature Bridal Suite</small>
+      <strong>&#8377;24,000</strong>
+      <p style="font-size:13px;margin:10px 0 20px">HD Airbrush Makeup &bull; Hair &bull; Draping &bull; Lashes</p>
+      <button class="btn-p" style="background:var(--gold);color:#2A141D;width:100%;border:none;cursor:pointer" onclick="alert('Bridal date inquiry started! (Demo site)')">Check Date Availability</button>
+    </div>
+  </section>
+
+  <footer>
+    <span>&copy; 2026 Lumière Atelier &mdash; Concept Salon Website</span>
+    <span>Designed in Sambalpur &bull; Portfolio Demo 07</span>
+  </footer>
+<a href="./" style="position:fixed;bottom:16px;right:16px;z-index:999;background:rgba(10,12,16,0.88);color:#D4AF6A;border:1px solid rgba(212,175,106,0.45);padding:8px 14px;border-radius:999px;font:600 12px/1 system-ui,sans-serif;text-decoration:none;backdrop-filter:blur(8px);box-shadow:0 8px 24px rgba(0,0,0,0.35)">&larr; All 15 Demos</a>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vanguard Academy — JEE, NEET &amp; Full-Stack Coding</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cobalt: #1E3A8A;
+    --royal: #2563EB;
+    --amber: #F59E0B;
+    --bg: #F8FAFC;
+    --ink: #0F172A;
+    --muted: #475569;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.6; }
+  nav { display: flex; justify-content: space-between; align-items: center; padding: 18px 6vw; background: #fff; border-bottom: 1px solid #E2E8F0; }
+  .logo { font-weight: 800; font-size: 20px; color: var(--cobalt); }
+  .logo span { color: var(--amber); }
+  .nav-cta { background: var(--royal); color: #fff; padding: 10px 22px; border-radius: 10px; font-weight: 600; font-size: 13px; text-decoration: none; }
+
+  .hero { padding: 68px 6vw 76px; display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 48px; align-items: center; background: linear-gradient(135deg, #EFF6FF 0%, #FFFFFF 65%); }
+  .pill { display: inline-block; background: #FEF3C7; color: #92400E; padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 700; margin-bottom: 18px; }
+  .hero h1 { font-size: clamp(40px, 5.2vw, 68px); letter-spacing: -0.03em; line-height: 1.05; margin-bottom: 20px; }
+  .hero h1 span { color: var(--royal); }
+  .hero p { color: var(--muted); font-size: 17px; max-width: 500px; margin-bottom: 30px; }
+  .btn-r { background: var(--royal); color: #fff; border: none; padding: 14px 28px; border-radius: 12px; font-weight: 700; cursor: pointer; text-decoration: none; font-size: 15px; }
+  .stats { display: flex; gap: 28px; margin-top: 34px; }
+  .stats strong { font-size: 28px; color: var(--cobalt); display: block; line-height: 1.1; }
+  .stats span { font-size: 12px; color: var(--muted); }
+
+  .rank-card { background: var(--cobalt); color: #fff; border-radius: 24px; padding: 30px; box-shadow: 0 28px 56px rgba(30,58,138,0.22); }
+  .rank-card h3 { font-size: 22px; margin-bottom: 18px; }
+  .r-row { display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.1); border-radius: 14px; padding: 14px 16px; margin-bottom: 12px; }
+  .r-row strong { display: block; font-size: 16px; }
+  .r-row small { color: #BFDBFE; font-size: 12px; }
+  .badge-a { background: var(--amber); color: #1E293B; font-weight: 800; padding: 5px 12px; border-radius: 999px; font-size: 12px; }
+
+  .courses { padding: 80px 6vw; }
+  .c-tabs { display: flex; gap: 10px; margin: 24px 0 32px; flex-wrap: wrap; }
+  .ctab { border: 1px solid #CBD5E1; background: #fff; padding: 10px 20px; border-radius: 999px; font-weight: 600; cursor: pointer; color: var(--muted); }
+  .ctab.active { background: var(--cobalt); color: #fff; border-color: var(--cobalt); }
+  .c-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .c-card { background: #fff; border: 1px solid #E2E8F0; border-radius: 18px; padding: 26px; display: flex; flex-direction: column; gap: 10px; }
+  .c-card small { color: var(--royal); font-weight: 700; font-size: 12px; text-transform: uppercase; }
+  .c-card h3 { font-size: 22px; }
+  .c-card p { font-size: 14px; color: var(--muted); }
+  .c-foot { margin-top: auto; padding-top: 14px; border-top: 1px solid #F1F5F9; display: flex; justify-content: space-between; align-items: center; }
+
+  footer { background: #0F172A; color: #94A3B8; padding: 30px 6vw; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; font-size: 13px; }
+  @media (max-width: 900px) { .hero, .c-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+  <nav>
+    <div class="logo">Vanguard<span>.</span>Academy</div>
+    <a href="#courses" class="nav-cta">Book Free Demo</a>
+  </nav>
+  <section class="hero">
+    <div>
+      <span class="pill">Admissions Open 2027 &bull; Burla &amp; Sambalpur</span>
+      <h1>Where Sambalpur's <span>top rankers</span> are built.</h1>
+      <p>Small 35-student batches, weekly CBT mock exams, personal mentorship from IIT/AIIMS alumni, and hands-on coding bootcamps.</p>
+      <a href="#courses" class="btn-r">Explore Programs</a>
+      <div class="stats">
+        <div><strong>142</strong><span>IIT &amp; NIT Selections</span></div>
+        <div><strong>68</strong><span>NEET Qualifiers</span></div>
+        <div><strong>96%</strong><span>Parent Satisfaction</span></div>
+      </div>
+    </div>
+    <div class="rank-card">
+      <h3>2026 Hall of Excellence</h3>
+      <div class="r-row"><div><strong>Sourav Pradhan</strong><small>JEE Advanced &bull; IIT Kharagpur</small></div><span class="badge-a">AIR 412</span></div>
+      <div class="r-row"><div><strong>Priya Dash</strong><small>NEET UG &bull; SCB Medical</small></div><span class="badge-a">695/720</span></div>
+      <div class="r-row"><div><strong>Ayush Nayak</strong><small>Full-Stack Cohort &bull; SDE Intern</small></div><span class="badge-a">99.2%</span></div>
+    </div>
+  </section>
+
+  <section class="courses" id="courses">
+    <h2 style="font-size:clamp(32px,3.8vw,46px)">Academic &amp; Career Tracks</h2>
+    <div class="c-tabs">
+      <button class="ctab active" data-k="all">All Tracks</button>
+      <button class="ctab" data-k="jee">JEE / NEET</button>
+      <button class="ctab" data-k="code">Coding &amp; AI</button>
+    </div>
+    <div class="c-grid" id="cGrid"></div>
+  </section>
+
+  <footer>
+    <span>&copy; 2026 Vanguard Academy &mdash; Concept EdTech Website</span>
+    <span>Designed in Sambalpur &bull; Portfolio Demo 11</span>
+  </footer>
+<script>
+const tracks = [
+  { k:"jee", tag:"2-Year Integrated", title:"JEE Main + Advanced", desc:"Complete physics, chemistry &amp; math mastery with daily doubt clinics.", fee:"₹48,000 / yr" },
+  { k:"jee", tag:"Medical Track", title:"NEET UG Achiever", desc:"NCERT-first biology drills, 50+ full syllabus OMR tests &amp; 1-on-1 review.", fee:"₹45,000 / yr" },
+  { k:"code", tag:"6-Month Cohort", title:"Full-Stack Web &amp; AI", desc:"Build real React, Node &amp; AI apps with live GitHub code reviews.", fee:"₹18,000" }
+];
+function draw(k="all") {
+  const list = k==="all" ? tracks : tracks.filter(t => t.k===k);
+  document.getElementById("cGrid").innerHTML = list.map(t => `
+    <div class="c-card"><small>${t.tag}</small><h3>${t.title}</h3><p>${t.desc}</p><div class="c-foot"><strong>${t.fee}</strong><button class="ctab active" onclick="alert('Demo class booked! (Demo)')">Join Demo</button></div></div>`).join("");
+}
+document.querySelectorAll(".c-tabs .ctab").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".c-tabs .ctab").forEach(x => x.classList.remove("active"));
+  b.classList.add("active"); draw(b.dataset.k);
+});
+draw();
+</script>
+<a href="./" style="position:fixed;bottom:16px;right:16px;z-index:999;background:rgba(10,12,16,0.88);color:#D4AF6A;border:1px solid rgba(212,175,106,0.45);padding:8px 14px;border-radius:999px;font:600 12px/1 system-ui,sans-serif;text-decoration:none;backdrop-filter:blur(8px);box-shadow:0 8px 24px rgba(0,0,0,0.35)">&larr; All 15 Demos</a>
+</body>
+</html>

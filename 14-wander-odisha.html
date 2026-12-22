@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trailhead Odisha — Curated Eco-Tourism &amp; Roadtrips</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --pine:#13322B; --coral:#E86F51; --sky:#EAF3F2; --sand:#FAF6EE; --ink:#12211D; --muted:#546B65; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Inter',system-ui,sans-serif; background:var(--sand); color:var(--ink); line-height:1.6; }
+  h1, h2, h3 { font-family:'Bricolage Grotesque',system-ui,sans-serif; letter-spacing:-0.02em; }
+  nav { display:flex; justify-content:space-between; align-items:center; padding:20px 6vw; background:var(--pine); color:#fff; }
+  .logo { font-family:'Bricolage Grotesque',sans-serif; font-size:22px; font-weight:800; }
+  .logo span { color:var(--coral); }
+  .nav-cta { background:var(--coral); color:#fff; padding:9px 20px; border-radius:999px; font-weight:600; font-size:13px; text-decoration:none; }
+
+  .hero {
+    background:linear-gradient(180deg, #13322B 0%, #1F4E42 62%, #E86F51 140%);
+    color:#fff; padding:74px 6vw 64px; display:grid; grid-template-columns:1.1fr 0.9fr; gap:40px; align-items:center;
+  }
+  .hero small { color:#F8B3A0; letter-spacing:0.2em; text-transform:uppercase; font-size:12px; font-weight:600; }
+  .hero h1 { font-size:clamp(44px,6vw,78px); line-height:1.0; margin:14px 0 20px; }
+  .hero p { color:rgba(255,255,255,0.82); font-size:17px; max-width:480px; margin-bottom:28px; }
+  .btn-c { background:var(--coral); color:#fff; padding:14px 28px; border-radius:999px; font-weight:700; text-decoration:none; display:inline-block; }
+
+  .routes { padding:80px 6vw; }
+  .r-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; margin-top:34px; }
+  .trip { background:#fff; border-radius:22px; overflow:hidden; border:1px solid rgba(19,50,43,0.1); display:flex; flex-direction:column; }
+  .t-art { height:170px; }
+  .t-art svg { width:100%; height:100%; display:block; }
+  .t-body { padding:22px; flex:1; display:flex; flex-direction:column; gap:8px; }
+  .t-body small { color:var(--coral); font-weight:700; font-size:11px; text-transform:uppercase; letter-spacing:0.1em; }
+  .t-body h3 { font-size:22px; }
+  .t-body p { font-size:14px; color:var(--muted); }
+  .t-foot { margin-top:auto; padding-top:14px; border-top:1px solid #EEF2F1; display:flex; justify-content:space-between; align-items:center; font-weight:700; }
+  .t-foot button { background:var(--pine); color:#fff; border:none; padding:8px 16px; border-radius:999px; cursor:pointer; font-size:12px; }
+
+  footer { background:var(--pine); color:rgba(255,255,255,0.72); padding:32px 6vw; display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; font-size:13px; }
+  @media (max-width:900px) { .hero, .r-grid { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+  <nav>
+    <div class="logo">Trailhead <span>Odisha</span></div>
+    <a href="#trips" class="nav-cta">Plan Escape</a>
+  </nav>
+  <section class="hero">
+    <div>
+      <small>Guided Expeditions &bull; Starting From Sambalpur</small>
+      <h1>Untamed hills. Quiet lakes.</h1>
+      <p>Boutique weekend safaris to Debrigarh, sunset boating across Hirakud, and misty coffee trails through Koraput.</p>
+      <a href="#trips" class="btn-c">Explore Itineraries</a>
+    </div>
+    <div>
+      <svg viewBox="0 0 460 320" xmlns="http://www.w3.org/2000/svg" style="width:100%;border-radius:26px;box-shadow:0 24px 60px rgba(0,0,0,0.35)">
+        <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1E4B45"/><stop offset="65%" stop-color="#E88B68"/><stop offset="100%" stop-color="#F8C89C"/></linearGradient></defs>
+        <rect width="460" height="320" fill="url(#sky)"/>
+        <circle cx="310" cy="145" r="42" fill="#FFF1D6"/>
+        <path d="M0 190 Q120 120 240 175 T460 155 L460 320 L0 320 Z" fill="#1E4B40"/>
+        <path d="M0 220 Q160 165 320 215 T460 195 L460 320 L0 320 Z" fill="#13322B"/>
+        <rect y="238" width="460" height="82" fill="#0E2520"/>
+        <ellipse cx="310" cy="264" rx="58" ry="6" fill="#F8C89C" fill-opacity="0.45"/>
+        <ellipse cx="310" cy="282" rx="84" ry="4" fill="#F8C89C" fill-opacity="0.28"/>
+      </svg>
+    </div>
+  </section>
+
+  <section class="routes" id="trips">
+    <h2 style="font-size:clamp(34px,4vw,52px)">Handpicked Trips</h2>
+    <div class="r-grid">
+      <article class="trip">
+        <div class="t-art"><svg viewBox="0 0 400 170"><rect width="400" height="170" fill="#1D4B40"/><path d="M0 110 Q140 50 280 100 T400 85 L400 170 L0 170 Z" fill="#102C25"/><circle cx="310" cy="54" r="24" fill="#F4A261"/></svg></div>
+        <div class="t-body"><small>2 Days &bull; Wildlife &amp; Lake</small><h3>Debrigarh &amp; Hirakud Safari</h3><p>Eco-resort stay, jeep safari, stargazing deck &amp; sunrise kayak.</p><div class="t-foot"><span>&#8377;5,999</span><button onclick="alert('Itinerary PDF requested! (Demo)')">Book Slot</button></div></div>
+      </article>
+      <article class="trip">
+        <div class="t-art"><svg viewBox="0 0 400 170"><rect width="400" height="170" fill="#2B4854"/><path d="M0 120 Q120 40 240 105 T400 72 L400 170 L0 170 Z" fill="#1C313A"/><circle cx="110" cy="52" r="20" fill="#E86F51"/></svg></div>
+        <div class="t-body"><small>3 Days &bull; Eastern Ghats</small><h3>Daringbadi &amp; Koraput Mist</h3><p>Pine valleys, coffee estates, Duduma falls &amp; tribal craft walk.</p><div class="t-foot"><span>&#8377;8,499</span><button onclick="alert('Itinerary PDF requested! (Demo)')">Book Slot</button></div></div>
+      </article>
+      <article class="trip">
+        <div class="t-art"><svg viewBox="0 0 400 170"><rect width="400" height="170" fill="#1B3C53"/><rect y="110" width="400" height="60" fill="#0F2636"/><circle cx="200" cy="90" r="32" fill="#F7C59F"/></svg></div>
+        <div class="t-body"><small>3 Days &bull; Coastal Heritage</small><h3>Puri, Konark &amp; Chilika</h3><p>Heritage temple trail, dolphin lagoon boat &amp; seaside boutique stay.</p><div class="t-foot"><span>&#8377;9,200</span><button onclick="alert('Itinerary PDF requested! (Demo)')">Book Slot</button></div></div>
+      </article>
+    </div>
+  </section>
+
+  <footer>
+    <span>&copy; 2026 Trailhead Odisha &mdash; Concept Travel Website</span>
+    <span>Designed in Sambalpur &bull; Portfolio Demo 14</span>
+  </footer>
+<a href="./" style="position:fixed;bottom:16px;right:16px;z-index:999;background:rgba(10,12,16,0.88);color:#D4AF6A;border:1px solid rgba(212,175,106,0.45);padding:8px 14px;border-radius:999px;font:600 12px/1 system-ui,sans-serif;text-decoration:none;backdrop-filter:blur(8px);box-shadow:0 8px 24px rgba(0,0,0,0.35)">&larr; All 15 Demos</a>
+</body>
+</html>
