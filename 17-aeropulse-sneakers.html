@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AeroPulse — 3D Sneaker Drop Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#090A10;--panel:#131520;--accent:#00F5A0;--hot:#FF2E93;--ink:#F5F7FA;--muted:#8C96A8}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Space Grotesk',system-ui,sans-serif;background:var(--bg);color:var(--ink);overflow-x:hidden}
+  h1,h2,.blk{font-family:'Archivo Black',Impact,sans-serif;text-transform:uppercase;letter-spacing:-.02em}
+  nav{display:flex;justify-content:space-between;align-items:center;padding:20px 6vw;border-bottom:1px solid rgba(255,255,255,.08)}
+  .logo{font-family:'Archivo Black',sans-serif;font-size:22px}.logo span{color:var(--accent)}
+  .drop-btn{background:var(--accent);color:#08090C;border:none;padding:11px 24px;font-weight:700;text-transform:uppercase;cursor:pointer;text-decoration:none;font-size:12px}
+  .hero{display:grid;grid-template-columns:1fr 1.15fr;gap:30px;align-items:center;padding:42px 6vw 60px;min-height:82vh;background:radial-gradient(circle at 75% 45%,rgba(0,245,160,.16),transparent 45%),radial-gradient(circle at 20% 80%,rgba(255,46,147,.14),transparent 42%)}
+  .badge{display:inline-block;background:var(--hot);color:#fff;padding:6px 14px;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-bottom:18px}
+  h1{font-size:clamp(42px,6.4vw,86px);line-height:.94;margin-bottom:18px}h1 span{color:var(--accent)}
+  p.lead{color:var(--muted);max-width:440px;font-size:16px;margin-bottom:26px}
+  .colors{display:flex;gap:10px;margin-bottom:26px;flex-wrap:wrap}
+  .col{border:1px solid rgba(255,255,255,.18);background:var(--panel);color:#fff;padding:9px 16px;font-weight:700;font-size:12px;cursor:pointer}
+  .col.active{border-color:var(--accent);color:var(--accent)}
+  .stage{position:relative;height:460px;border-radius:28px;background:radial-gradient(circle,#191C2B,#090A10 76%);border:1px solid rgba(255,255,255,.1)}
+  canvas{width:100%;height:100%;display:block;cursor:grab}
+  .hint{position:absolute;bottom:14px;left:18px;font-size:11px;color:var(--accent);letter-spacing:.14em;text-transform:uppercase}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;padding:56px 6vw}
+  .c{background:var(--panel);border:1px solid rgba(255,255,255,.09);border-radius:20px;padding:26px;transition:transform .2s}
+  .c strong{color:var(--accent);font-size:32px;display:block;margin-bottom:6px}
+  footer{padding:26px 6vw;border-top:1px solid rgba(255,255,255,.08);display:flex;justify-content:space-between;font-size:12px;color:var(--muted);flex-wrap:wrap;gap:10px}
+  @media(max-width:860px){.hero,.cards{grid-template-columns:1fr}.stage{height:350px}}
+</style>
+</head>
+<body>
+<nav><div class="logo">AERO<span>PULSE</span></div><a href="#buy" class="drop-btn">Pre-Order ₹9,499</a></nav>
+<section class="hero">
+  <div>
+    <span class="badge">Limited Drop 04 &bull; 3D Preview</span>
+    <h1>Air foam meets <span>neon</span> grip.</h1>
+    <p class="lead">Ultra-light knit upper suspended over dual-density carbon rebound plates. Switch colorways and rotate the 3D sneaker sculpture live.</p>
+    <div class="colors">
+      <button class="col active" data-a="#00F5A0" data-b="#FF2E93">Cyber Mint</button>
+      <button class="col" data-a="#FF4D4D" data-b="#FACC15">Infrared</button>
+      <button class="col" data-a="#38BDF8" data-b="#A855F7">Glacier Ice</button>
+    </div>
+    <button class="drop-btn" id="buy" style="padding:15px 32px;font-size:13px" onclick="alert('Drop reservation added! (3D Demo)')">Lock My Size &rarr;</button>
+  </div>
+  <div class="stage"><canvas id="c3d"></canvas><div class="hint">&#8635; Drag to Spin 3D Model</div></div>
+</section>
+<section class="cards">
+  <div class="c tilt"><strong>198g</strong><h3>Featherweight</h3><p>Engineered fly-weave knit cuts 32% excess heel weight.</p></div>
+  <div class="c tilt"><strong>42mm</strong><h3>Carbon Stack</h3><p>Full-length propulsion plate built for concrete sprints.</p></div>
+  <div class="c tilt"><strong>24HR</strong><h3>Limited Vault</h3><p>Only 500 serialized pairs released worldwide.</p></div>
+</section>
+<footer><span>&copy; 2026 AeroPulse Lab &mdash; 3D E-Commerce Concept</span><span>Built by Kova Studio &bull; 3D Edition 02/10</span></footer>
+<script>
+// Kova Studio — Shared Zero-Dependency Interactive 3D Canvas Engine
+// Supports true 3D perspective projection, Phong-like face shading, depth sorting,
+// particle halos, mouse-reactive tilt, and drag-to-orbit at 60fps.
+window.Kova3D = (function () {
+  function rot(v, rx, ry, rz) {
+    let { x, y, z } = v;
+    let cy = Math.cos(ry), sy = Math.sin(ry);
+    let x1 = x * cy + z * sy, z1 = -x * sy + z * cy;
+    let cx = Math.cos(rx), sx = Math.sin(rx);
+    let y2 = y * cx - z1 * sx, z2 = y * sx + z1 * cx;
+    let cz = Math.cos(rz || 0), sz = Math.sin(rz || 0);
+    return { x: x1 * cz - y2 * sz, y: x1 * sz + y2 * cz, z: z2 };
+  }
+
+  function norm(v) {
+    const l = Math.hypot(v.x, v.y, v.z) || 1;
+    return { x: v.x / l, y: v.y / l, z: v.z / l };
+  }
+
+  function cross(a, b) {
+    return { x: a.y * b.z - a.z * b.y, y: a.z * b.x - a.x * b.z, z: a.x * b.y - a.y * b.x };
+  }
+
+  function dot(a, b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
+
+  function shadeHex(hex, factor) {
+    const n = parseInt(hex.replace("#", ""), 16);
+    let r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+    r = Math.max(0, Math.min(255, Math.round(r * factor)));
+    g = Math.max(0, Math.min(255, Math.round(g * factor)));
+    b = Math.max(0, Math.min(255, Math.round(b * factor)));
+    return `rgb(${r},${g},${b})`;
+  }
+
+  function makeBox(cx, cy, cz, sx, sy, sz, color) {
+    const hx = sx / 2, hy = sy / 2, hz = sz / 2;
+    const pts = [
+      { x: cx - hx, y: cy - hy, z: cz - hz }, { x: cx + hx, y: cy - hy, z: cz - hz },
+      { x: cx + hx, y: cy + hy, z: cz - hz }, { x: cx - hx, y: cy + hy, z: cz - hz },
+      { x: cx - hx, y: cy - hy, z: cz + hz }, { x: cx + hx, y: cy - hy, z: cz + hz },
+      { x: cx + hx, y: cy + hy, z: cz + hz }, { x: cx - hx, y: cy + hy, z: cz + hz }
+    ];
+    const quads = [[0,3,2,1],[4,5,6,7],[0,1,5,4],[2,3,7,6],[0,4,7,3],[1,2,6,5]];
+    return quads.map(q => ({ verts: q.map(i => pts[i]), color }));
+  }
+
+  function makeTorus(R, r, segU, segV, color, tiltX = 0, yOff = 0) {
+    const faces = [];
+    for (let u = 0; u < segU; u++) {
+      const a0 = (u / segU) * Math.PI * 2, a1 = ((u + 1) / segU) * Math.PI * 2;
+      for (let v = 0; v < segV; v++) {
+        const b0 = (v / segV) * Math.PI * 2, b1 = ((v + 1) / segV) * Math.PI * 2;
+        const pt = (a, b) => {
+          const p = {
+            x: (R + r * Math.cos(b)) * Math.cos(a),
+            y: r * Math.sin(b) + yOff,
+            z: (R + r * Math.cos(b)) * Math.sin(a)
+          };
+          return tiltX ? rot(p, tiltX, 0, 0) : p;
+        };
+        faces.push({ verts: [pt(a0, b0), pt(a1, b0), pt(a1, b1), pt(a0, b1)], color });
+      }
+    }
+    return faces;
+  }
+
+  function makeDiamond(rad, hTop, hBot, sides, color) {
+    const faces = [];
+    const top = { x: 0, y: -hTop, z: 0 };
+    const bot = { x: 0, y: hBot, z: 0 };
+    const crown = [], girdle = [];
+    for (let i = 0; i < sides; i++) {
+      const a = (i / sides) * Math.PI * 2;
+      crown.push({ x: Math.cos(a) * rad * 0.56, y: -hTop * 0.62, z: Math.sin(a) * rad * 0.56 });
+      girdle.push({ x: Math.cos(a) * rad, y: -hTop * 0.05, z: Math.sin(a) * rad });
+    }
+    for (let i = 0; i < sides; i++) {
+      const j = (i + 1) % sides;
+      faces.push({ verts: [top, crown[j], crown[i]], color });
+      faces.push({ verts: [crown[i], crown[j], girdle[j], girdle[i]], color });
+      faces.push({ verts: [girdle[i], girdle[j], bot], color });
+    }
+    return faces;
+  }
+
+  function makeSphere(R, latSeg, lonSeg, color, yOff = 0, fnColor) {
+    const faces = [];
+    for (let i = 0; i < latSeg; i++) {
+      const t0 = (i / latSeg) * Math.PI, t1 = ((i + 1) / latSeg) * Math.PI;
+      for (let j = 0; j < lonSeg; j++) {
+        const p0 = (j / lonSeg) * Math.PI * 2, p1 = ((j + 1) / lonSeg) * Math.PI * 2;
+        const pt = (t, p) => ({
+          x: R * Math.sin(t) * Math.cos(p),
+          y: R * Math.cos(t) + yOff,
+          z: R * Math.sin(t) * Math.sin(p)
+        });
+        faces.push({
+          verts: [pt(t0, p0), pt(t1, p0), pt(t1, p1), pt(t0, p1)],
+          color: fnColor ? fnColor(i, j) : color
+        });
+      }
+    }
+    return faces;
+  }
+
+  function makeCylinder(R, h, seg, color, yOff = 0, closed = true) {
+    const faces = [];
+    const hy = h / 2;
+    const topC = { x: 0, y: -hy + yOff, z: 0 };
+    const botC = { x: 0, y: hy + yOff, z: 0 };
+    for (let i = 0; i < seg; i++) {
+      const a0 = (i / seg) * Math.PI * 2, a1 = ((i + 1) / seg) * Math.PI * 2;
+      const p0t = { x: Math.cos(a0) * R, y: -hy + yOff, z: Math.sin(a0) * R };
+      const p1t = { x: Math.cos(a1) * R, y: -hy + yOff, z: Math.sin(a1) * R };
+      const p1b = { x: Math.cos(a1) * R, y: hy + yOff, z: Math.sin(a1) * R };
+      const p0b = { x: Math.cos(a0) * R, y: hy + yOff, z: Math.sin(a0) * R };
+      faces.push({ verts: [p0t, p1t, p1b, p0b], color });
+      if (closed) {
+        faces.push({ verts: [topC, p1t, p0t], color });
+        faces.push({ verts: [botC, p0b, p1b], color });
+      }
+    }
+    return faces;
+  }
+
+  function init(canvasId, opts) {
+    const canvas = document.getElementById(canvasId);
+    if (!canvas) return null;
+    const ctx = canvas.getContext("2d");
+    const light = norm(opts.light || { x: -0.55, y: -0.75, z: 0.72 });
+    const glowColor = opts.glow || "rgba(212,175,106,0.28)";
+    let rx = opts.rx ?? 0.35, ry = opts.ry ?? 0.45, targetRx = rx, targetRy = ry;
+    let drag = false, lastX = 0, lastY = 0;
+    const particles = Array.from({ length: opts.particles ?? 52 }, (_, i) => ({
+      a: (i / (opts.particles ?? 52)) * Math.PI * 2,
+      r: 1.55 + Math.random() * 1.45,
+      y: (Math.random() - 0.5) * 2.6,
+      s: 0.6 + Math.random() * 1.8,
+      sp: 0.004 + Math.random() * 0.008
+    }));
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = Math.max(320, rect.width * dpr);
+      canvas.height = Math.max(260, rect.height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resize();
+    window.addEventListener("resize", resize);
+
+    canvas.addEventListener("pointerdown", e => { drag = true; lastX = e.clientX; lastY = e.clientY; });
+    window.addEventListener("pointerup", () => { drag = false; });
+    window.addEventListener("pointermove", e => {
+      if (drag) {
+        targetRy += (e.clientX - lastX) * 0.008;
+        targetRx = Math.max(-1.2, Math.min(1.2, targetRx + (e.clientY - lastY) * 0.008));
+        lastX = e.clientX; lastY = e.clientY;
+      }
+    });
+
+    let t = 0;
+    function frame() {
+      const w = canvas.getBoundingClientRect().width || 600;
+      const h = canvas.getBoundingClientRect().height || 460;
+      const cx = w / 2, cy = h / 2;
+      const scale = Math.min(w, h) * (opts.scale || 0.24);
+      const fov = opts.fov || 5.2;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Ambient radial glow behind 3D hero
+      const grd = ctx.createRadialGradient(cx, cy, scale * 0.15, cx, cy, scale * 2.55);
+      grd.addColorStop(0, glowColor);
+      grd.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = grd;
+      ctx.fillRect(0, 0, w, h);
+
+      if (!drag) targetRy += (opts.spin ?? 0.009);
+      rx += (targetRx - rx) * 0.08;
+      ry += (targetRy - ry) * 0.08;
+      t += 0.025;
+
+      // Floating orbital particles (behind & front feel)
+      particles.forEach(p => {
+        p.a += p.sp;
+        const pos = rot({ x: Math.cos(p.a) * p.r, y: p.y + Math.sin(t + p.a) * 0.12, z: Math.sin(p.a) * p.r }, rx * 0.4, 0, 0);
+        const k = fov / (fov + pos.z);
+        ctx.globalAlpha = Math.max(0.18, Math.min(0.85, (pos.z + 2.5) / 5));
+        ctx.fillStyle = opts.particleColor || "#FFFFFF";
+        ctx.beginPath();
+        ctx.arc(cx + pos.x * scale * k, cy + pos.y * scale * k, p.s * k, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+
+      const mesh = opts.build(t);
+      const drawList = [];
+      for (const f of mesh) {
+        const tv = f.verts.map(v => rot(v, rx, ry, opts.rz || 0));
+        const a = tv[0], b = tv[1], c = tv[2];
+        const e1 = { x: b.x - a.x, y: b.y - a.y, z: b.z - a.z };
+        const e2 = { x: c.x - a.x, y: c.y - a.y, z: c.z - a.z };
+        const n = norm(cross(e1, e2));
+        const zAvg = tv.reduce((s, v) => s + v.z, 0) / tv.length;
+        const diff = Math.max(0, dot(n, light));
+        const view = { x: 0, y: 0, z: 1 };
+        const spec = Math.pow(Math.max(0, dot(norm({ x: light.x, y: light.y, z: light.z + 1 }), n)), opts.shiny || 18);
+        const lit = 0.28 + diff * 0.72 + spec * (opts.specGain || 0.72);
+        drawList.push({ tv, zAvg, color: f.color, lit, wire: f.wire, stroke: f.stroke, alpha: f.alpha ?? 1 });
+      }
+      drawList.sort((a, b) => a.zAvg - b.zAvg);
+
+      for (const f of drawList) {
+        ctx.beginPath();
+        f.tv.forEach((v, i) => {
+          const k = fov / (fov + v.z);
+          const px = cx + v.x * scale * k, py = cy + v.y * scale * k;
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        });
+        ctx.closePath();
+        ctx.globalAlpha = f.alpha;
+        if (!f.wire) {
+          ctx.fillStyle = shadeHex(f.color, f.lit);
+          ctx.fill();
+        }
+        ctx.strokeStyle = f.stroke || shadeHex(f.color, Math.min(1.45, f.lit * 1.15));
+        ctx.lineWidth = f.wire ? 1.1 : 0.45;
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(frame);
+    }
+    frame();
+
+    // Add 3D perspective tilt to any .tilt cards
+    document.querySelectorAll(".tilt").forEach(card => {
+      card.addEventListener("pointermove", e => {
+        const r = card.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - 0.5;
+        const y = (e.clientY - r.top) / r.height - 0.5;
+        card.style.transform = `perspective(900px) rotateY(${x * 14}deg) rotateX(${-y * 12}deg) translateZ(10px)`;
+      });
+      card.addEventListener("pointerleave", () => {
+        card.style.transform = "perspective(900px) rotateY(0deg) rotateX(0deg) translateZ(0px)";
+      });
+    });
+
+    return { setRotation: (nrx, nry) => { targetRx = nrx; targetRy = nry; } };
+  }
+
+  return { init, rot, makeBox, makeTorus, makeDiamond, makeSphere, makeCylinder };
+})();
+
+</script>
+<script>
+let cA = "#00F5A0", cB = "#FF2E93";
+document.querySelectorAll(".col").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".col").forEach(x => x.classList.remove("active"));
+  b.classList.add("active"); cA = b.dataset.a; cB = b.dataset.b;
+});
+Kova3D.init("c3d", {
+  rx: 0.28, ry: -0.42, scale: 0.26, spin: 0.012, glow: "rgba(0,245,160,0.28)", particleColor: "#00F5A0",
+  build(t) {
+    const bob = Math.sin(t * 1.4) * 0.14;
+    const m = [];
+    // Sculptural 3D sneaker silhouette built from layered blocks
+    m.push(...Kova3D.makeBox(0, 0.55 + bob, 0, 2.7, 0.32, 1.05, "#F2F4F8"));      // outsole
+    m.push(...Kova3D.makeBox(0.1, 0.32 + bob, 0, 2.55, 0.24, 0.96, cA));         // air midsole
+    m.push(...Kova3D.makeBox(-0.65, -0.05 + bob, 0, 1.05, 0.72, 0.9, "#1A1E2B")); // heel counter
+    m.push(...Kova3D.makeBox(0.28, 0.02 + bob, 0, 1.42, 0.44, 0.88, "#262B3C"));  // vamp/upper
+    m.push(...Kova3D.makeBox(0.95, 0.16 + bob, 0, 0.72, 0.24, 0.82, cB));         // toe cap
+    m.push(...Kova3D.makeBox(-0.35, -0.46 + bob, 0, 0.62, 0.3, 0.72, cA));        // collar
+    m.push(...Kova3D.makeBox(0.05, -0.22 + bob, 0.46, 1.15, 0.14, 0.08, cB));     // side stripe
+    m.push(...Kova3D.makeBox(0.05, -0.22 + bob, -0.46, 1.15, 0.14, 0.08, cB));    // side stripe back
+    // Dynamic orbiting energy rings
+    m.push(...Kova3D.makeTorus(2.0, 0.03, 30, 6, cA, 0.55, 0.3));
+    m.push(...Kova3D.makeTorus(2.25, 0.02, 30, 6, cB, -0.45, -0.1));
+    return m;
+  }
+});
+</script>
+<a href="3d-showcase.html" style="position:fixed;bottom:16px;right:16px;z-index:999;background:rgba(8,10,16,0.9);color:#D6B26E;border:1px solid rgba(214,178,110,0.45);padding:8px 14px;border-radius:999px;font:600 12px/1 system-ui,sans-serif;text-decoration:none;backdrop-filter:blur(8px);box-shadow:0 8px 24px rgba(0,0,0,0.4)">&larr; 3D Showcase</a>
+</body>
+</html>

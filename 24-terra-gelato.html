@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Terra Creamery — 3D Artisan Gelato &amp; Cocoa</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,600;0,700;1,500&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#21120E;--panel:#301B14;--caramel:#E8A85A;--berry:#E25B76;--cream:#FDF3E7;--muted:#C7AEA1}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Nunito Sans',system-ui,sans-serif;background:var(--bg);color:var(--cream)}
+  h1,h2,h3{font-family:'Fraunces',Georgia,serif}
+  nav{display:flex;justify-content:space-between;align-items:center;padding:20px 6vw;border-bottom:1px solid rgba(232,168,90,.18)}
+  .logo{font-family:'Fraunces',serif;font-size:26px;font-weight:700;color:var(--caramel)}
+  .btn{background:var(--caramel);color:#21120E;border:none;padding:11px 24px;border-radius:999px;font-weight:700;cursor:pointer;text-decoration:none;font-size:13px}
+  .hero{display:grid;grid-template-columns:1fr 1.12fr;gap:34px;align-items:center;padding:44px 6vw 64px;min-height:82vh;background:radial-gradient(circle at 74% 46%,rgba(232,168,90,.2),transparent 46%)}
+  .tag{display:inline-block;background:rgba(226,91,118,.2);color:#FFB3C1;padding:6px 14px;border-radius:999px;font-size:12px;font-weight:700;margin-bottom:18px}
+  h1{font-size:clamp(44px,6vw,80px);line-height:1.0;margin-bottom:18px}h1 em{color:var(--caramel);font-style:italic}
+  p.lead{color:var(--muted);max-width:450px;font-size:16px;margin-bottom:24px}
+  .flavs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:24px}
+  .fv{background:var(--panel);border:1px solid rgba(232,168,90,.3);color:var(--cream);padding:9px 16px;border-radius:999px;font-weight:700;font-size:12px;cursor:pointer}
+  .fv.active{background:var(--caramel);color:#21120E}
+  .stage{position:relative;height:460px;border-radius:30px;background:radial-gradient(circle,#3F2319,#21120E 78%);border:1px solid rgba(232,168,90,.22)}
+  canvas{width:100%;height:100%;display:block;cursor:grab}
+  .hint{position:absolute;bottom:14px;right:18px;font-size:11px;color:var(--caramel);letter-spacing:.14em;text-transform:uppercase}
+  footer{padding:26px 6vw;border-top:1px solid rgba(255,255,255,.08);display:flex;justify-content:space-between;font-size:12px;color:var(--muted);flex-wrap:wrap;gap:10px}
+  @media(max-width:860px){.hero{grid-template-columns:1fr}.stage{height:350px}}
+</style>
+</head>
+<body>
+<nav><div class="logo">Terra Creamery</div><a href="#order" class="btn">Order Pint Box</a></nav>
+<section class="hero">
+  <div>
+    <span class="tag">Slow-Churned Daily &bull; 3D Scoop Lab</span>
+    <h1>Small-batch <em>gelato</em>, sculpted rich.</h1>
+    <p class="lead">Single-origin Idukki dark chocolate, roasted Sicilian pistachio, and wild raspberry sorbetto. Pick a combo to tint the 3D gelato stack!</p>
+    <div class="flavs">
+      <button class="fv active" data-t="#E25B76" data-b="#6A3E2A">Berry &amp; Cocoa</button>
+      <button class="fv" data-t="#86B97A" data-b="#4F3223">Pistachio Mocha</button>
+      <button class="fv" data-t="#F4B860" data-b="#7B432E">Mango Caramel</button>
+    </div>
+    <button class="btn" id="order" style="padding:14px 30px;font-size:14px" onclick="alert('Tasting box added! (3D Demo)')">Build 4-Pint Box — ₹999</button>
+  </div>
+  <div class="stage"><canvas id="c3d"></canvas><div class="hint">&#8635; Spin 3D Gelato Stack</div></div>
+</section>
+<footer><span>&copy; 2026 Terra Creamery &mdash; 3D Food Concept</span><span>Built by Kova Studio &bull; 3D Edition 09/10</span></footer>
+<script>
+// Kova Studio — Shared Zero-Dependency Interactive 3D Canvas Engine
+// Supports true 3D perspective projection, Phong-like face shading, depth sorting,
+// particle halos, mouse-reactive tilt, and drag-to-orbit at 60fps.
+window.Kova3D = (function () {
+  function rot(v, rx, ry, rz) {
+    let { x, y, z } = v;
+    let cy = Math.cos(ry), sy = Math.sin(ry);
+    let x1 = x * cy + z * sy, z1 = -x * sy + z * cy;
+    let cx = Math.cos(rx), sx = Math.sin(rx);
+    let y2 = y * cx - z1 * sx, z2 = y * sx + z1 * cx;
+    let cz = Math.cos(rz || 0), sz = Math.sin(rz || 0);
+    return { x: x1 * cz - y2 * sz, y: x1 * sz + y2 * cz, z: z2 };
+  }
+
+  function norm(v) {
+    const l = Math.hypot(v.x, v.y, v.z) || 1;
+    return { x: v.x / l, y: v.y / l, z: v.z / l };
+  }
+
+  function cross(a, b) {
+    return { x: a.y * b.z - a.z * b.y, y: a.z * b.x - a.x * b.z, z: a.x * b.y - a.y * b.x };
+  }
+
+  function dot(a, b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
+
+  function shadeHex(hex, factor) {
+    const n = parseInt(hex.replace("#", ""), 16);
+    let r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+    r = Math.max(0, Math.min(255, Math.round(r * factor)));
+    g = Math.max(0, Math.min(255, Math.round(g * factor)));
+    b = Math.max(0, Math.min(255, Math.round(b * factor)));
+    return `rgb(${r},${g},${b})`;
+  }
+
+  function makeBox(cx, cy, cz, sx, sy, sz, color) {
+    const hx = sx / 2, hy = sy / 2, hz = sz / 2;
+    const pts = [
+      { x: cx - hx, y: cy - hy, z: cz - hz }, { x: cx + hx, y: cy - hy, z: cz - hz },
+      { x: cx + hx, y: cy + hy, z: cz - hz }, { x: cx - hx, y: cy + hy, z: cz - hz },
+      { x: cx - hx, y: cy - hy, z: cz + hz }, { x: cx + hx, y: cy - hy, z: cz + hz },
+      { x: cx + hx, y: cy + hy, z: cz + hz }, { x: cx - hx, y: cy + hy, z: cz + hz }
+    ];
+    const quads = [[0,3,2,1],[4,5,6,7],[0,1,5,4],[2,3,7,6],[0,4,7,3],[1,2,6,5]];
+    return quads.map(q => ({ verts: q.map(i => pts[i]), color }));
+  }
+
+  function makeTorus(R, r, segU, segV, color, tiltX = 0, yOff = 0) {
+    const faces = [];
+    for (let u = 0; u < segU; u++) {
+      const a0 = (u / segU) * Math.PI * 2, a1 = ((u + 1) / segU) * Math.PI * 2;
+      for (let v = 0; v < segV; v++) {
+        const b0 = (v / segV) * Math.PI * 2, b1 = ((v + 1) / segV) * Math.PI * 2;
+        const pt = (a, b) => {
+          const p = {
+            x: (R + r * Math.cos(b)) * Math.cos(a),
+            y: r * Math.sin(b) + yOff,
+            z: (R + r * Math.cos(b)) * Math.sin(a)
+          };
+          return tiltX ? rot(p, tiltX, 0, 0) : p;
+        };
+        faces.push({ verts: [pt(a0, b0), pt(a1, b0), pt(a1, b1), pt(a0, b1)], color });
+      }
+    }
+    return faces;
+  }
+
+  function makeDiamond(rad, hTop, hBot, sides, color) {
+    const faces = [];
+    const top = { x: 0, y: -hTop, z: 0 };
+    const bot = { x: 0, y: hBot, z: 0 };
+    const crown = [], girdle = [];
+    for (let i = 0; i < sides; i++) {
+      const a = (i / sides) * Math.PI * 2;
+      crown.push({ x: Math.cos(a) * rad * 0.56, y: -hTop * 0.62, z: Math.sin(a) * rad * 0.56 });
+      girdle.push({ x: Math.cos(a) * rad, y: -hTop * 0.05, z: Math.sin(a) * rad });
+    }
+    for (let i = 0; i < sides; i++) {
+      const j = (i + 1) % sides;
+      faces.push({ verts: [top, crown[j], crown[i]], color });
+      faces.push({ verts: [crown[i], crown[j], girdle[j], girdle[i]], color });
+      faces.push({ verts: [girdle[i], girdle[j], bot], color });
+    }
+    return faces;
+  }
+
+  function makeSphere(R, latSeg, lonSeg, color, yOff = 0, fnColor) {
+    const faces = [];
+    for (let i = 0; i < latSeg; i++) {
+      const t0 = (i / latSeg) * Math.PI, t1 = ((i + 1) / latSeg) * Math.PI;
+      for (let j = 0; j < lonSeg; j++) {
+        const p0 = (j / lonSeg) * Math.PI * 2, p1 = ((j + 1) / lonSeg) * Math.PI * 2;
+        const pt = (t, p) => ({
+          x: R * Math.sin(t) * Math.cos(p),
+          y: R * Math.cos(t) + yOff,
+          z: R * Math.sin(t) * Math.sin(p)
+        });
+        faces.push({
+          verts: [pt(t0, p0), pt(t1, p0), pt(t1, p1), pt(t0, p1)],
+          color: fnColor ? fnColor(i, j) : color
+        });
+      }
+    }
+    return faces;
+  }
+
+  function makeCylinder(R, h, seg, color, yOff = 0, closed = true) {
+    const faces = [];
+    const hy = h / 2;
+    const topC = { x: 0, y: -hy + yOff, z: 0 };
+    const botC = { x: 0, y: hy + yOff, z: 0 };
+    for (let i = 0; i < seg; i++) {
+      const a0 = (i / seg) * Math.PI * 2, a1 = ((i + 1) / seg) * Math.PI * 2;
+      const p0t = { x: Math.cos(a0) * R, y: -hy + yOff, z: Math.sin(a0) * R };
+      const p1t = { x: Math.cos(a1) * R, y: -hy + yOff, z: Math.sin(a1) * R };
+      const p1b = { x: Math.cos(a1) * R, y: hy + yOff, z: Math.sin(a1) * R };
+      const p0b = { x: Math.cos(a0) * R, y: hy + yOff, z: Math.sin(a0) * R };
+      faces.push({ verts: [p0t, p1t, p1b, p0b], color });
+      if (closed) {
+        faces.push({ verts: [topC, p1t, p0t], color });
+        faces.push({ verts: [botC, p0b, p1b], color });
+      }
+    }
+    return faces;
+  }
+
+  function init(canvasId, opts) {
+    const canvas = document.getElementById(canvasId);
+    if (!canvas) return null;
+    const ctx = canvas.getContext("2d");
+    const light = norm(opts.light || { x: -0.55, y: -0.75, z: 0.72 });
+    const glowColor = opts.glow || "rgba(212,175,106,0.28)";
+    let rx = opts.rx ?? 0.35, ry = opts.ry ?? 0.45, targetRx = rx, targetRy = ry;
+    let drag = false, lastX = 0, lastY = 0;
+    const particles = Array.from({ length: opts.particles ?? 52 }, (_, i) => ({
+      a: (i / (opts.particles ?? 52)) * Math.PI * 2,
+      r: 1.55 + Math.random() * 1.45,
+      y: (Math.random() - 0.5) * 2.6,
+      s: 0.6 + Math.random() * 1.8,
+      sp: 0.004 + Math.random() * 0.008
+    }));
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = Math.max(320, rect.width * dpr);
+      canvas.height = Math.max(260, rect.height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resize();
+    window.addEventListener("resize", resize);
+
+    canvas.addEventListener("pointerdown", e => { drag = true; lastX = e.clientX; lastY = e.clientY; });
+    window.addEventListener("pointerup", () => { drag = false; });
+    window.addEventListener("pointermove", e => {
+      if (drag) {
+        targetRy += (e.clientX - lastX) * 0.008;
+        targetRx = Math.max(-1.2, Math.min(1.2, targetRx + (e.clientY - lastY) * 0.008));
+        lastX = e.clientX; lastY = e.clientY;
+      }
+    });
+
+    let t = 0;
+    function frame() {
+      const w = canvas.getBoundingClientRect().width || 600;
+      const h = canvas.getBoundingClientRect().height || 460;
+      const cx = w / 2, cy = h / 2;
+      const scale = Math.min(w, h) * (opts.scale || 0.24);
+      const fov = opts.fov || 5.2;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Ambient radial glow behind 3D hero
+      const grd = ctx.createRadialGradient(cx, cy, scale * 0.15, cx, cy, scale * 2.55);
+      grd.addColorStop(0, glowColor);
+      grd.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = grd;
+      ctx.fillRect(0, 0, w, h);
+
+      if (!drag) targetRy += (opts.spin ?? 0.009);
+      rx += (targetRx - rx) * 0.08;
+      ry += (targetRy - ry) * 0.08;
+      t += 0.025;
+
+      // Floating orbital particles (behind & front feel)
+      particles.forEach(p => {
+        p.a += p.sp;
+        const pos = rot({ x: Math.cos(p.a) * p.r, y: p.y + Math.sin(t + p.a) * 0.12, z: Math.sin(p.a) * p.r }, rx * 0.4, 0, 0);
+        const k = fov / (fov + pos.z);
+        ctx.globalAlpha = Math.max(0.18, Math.min(0.85, (pos.z + 2.5) / 5));
+        ctx.fillStyle = opts.particleColor || "#FFFFFF";
+        ctx.beginPath();
+        ctx.arc(cx + pos.x * scale * k, cy + pos.y * scale * k, p.s * k, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+
+      const mesh = opts.build(t);
+      const drawList = [];
+      for (const f of mesh) {
+        const tv = f.verts.map(v => rot(v, rx, ry, opts.rz || 0));
+        const a = tv[0], b = tv[1], c = tv[2];
+        const e1 = { x: b.x - a.x, y: b.y - a.y, z: b.z - a.z };
+        const e2 = { x: c.x - a.x, y: c.y - a.y, z: c.z - a.z };
+        const n = norm(cross(e1, e2));
+        const zAvg = tv.reduce((s, v) => s + v.z, 0) / tv.length;
+        const diff = Math.max(0, dot(n, light));
+        const view = { x: 0, y: 0, z: 1 };
+        const spec = Math.pow(Math.max(0, dot(norm({ x: light.x, y: light.y, z: light.z + 1 }), n)), opts.shiny || 18);
+        const lit = 0.28 + diff * 0.72 + spec * (opts.specGain || 0.72);
+        drawList.push({ tv, zAvg, color: f.color, lit, wire: f.wire, stroke: f.stroke, alpha: f.alpha ?? 1 });
+      }
+      drawList.sort((a, b) => a.zAvg - b.zAvg);
+
+      for (const f of drawList) {
+        ctx.beginPath();
+        f.tv.forEach((v, i) => {
+          const k = fov / (fov + v.z);
+          const px = cx + v.x * scale * k, py = cy + v.y * scale * k;
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        });
+        ctx.closePath();
+        ctx.globalAlpha = f.alpha;
+        if (!f.wire) {
+          ctx.fillStyle = shadeHex(f.color, f.lit);
+          ctx.fill();
+        }
+        ctx.strokeStyle = f.stroke || shadeHex(f.color, Math.min(1.45, f.lit * 1.15));
+        ctx.lineWidth = f.wire ? 1.1 : 0.45;
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(frame);
+    }
+    frame();
+
+    // Add 3D perspective tilt to any .tilt cards
+    document.querySelectorAll(".tilt").forEach(card => {
+      card.addEventListener("pointermove", e => {
+        const r = card.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - 0.5;
+        const y = (e.clientY - r.top) / r.height - 0.5;
+        card.style.transform = `perspective(900px) rotateY(${x * 14}deg) rotateX(${-y * 12}deg) translateZ(10px)`;
+      });
+      card.addEventListener("pointerleave", () => {
+        card.style.transform = "perspective(900px) rotateY(0deg) rotateX(0deg) translateZ(0px)";
+      });
+    });
+
+    return { setRotation: (nrx, nry) => { targetRx = nrx; targetRy = nry; } };
+  }
+
+  return { init, rot, makeBox, makeTorus, makeDiamond, makeSphere, makeCylinder };
+})();
+
+</script>
+<script>
+let topCol = "#E25B76", botCol = "#6A3E2A";
+document.querySelectorAll(".fv").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".fv").forEach(x => x.classList.remove("active"));
+  b.classList.add("active"); topCol = b.dataset.t; botCol = b.dataset.b;
+});
+Kova3D.init("c3d", {
+  rx: 0.28, ry: 0.3, scale: 0.26, spin: 0.012, glow: "rgba(232,168,90,0.3)", particleColor: "#F9D69A",
+  build(t) {
+    const bob = Math.sin(t * 1.3) * 0.09;
+    const m = [];
+    // Minimal waffle bowl / pedestal + stacked artisan scoops
+    m.push(...Kova3D.makeCylinder(0.86, 0.52, 16, "#C98D50", 1.15 + bob));
+    m.push(...Kova3D.makeSphere(0.82, 10, 14, botCol, 0.38 + bob));
+    m.push(...Kova3D.makeSphere(0.68, 10, 14, topCol, -0.58 + bob));
+    m.push(...Kova3D.makeSphere(0.24, 8, 10, "#FDF3E7", -1.25 + bob));
+    m.push(...Kova3D.makeTorus(1.45, 0.03, 30, 6, "#E8A85A", 0.45, 0.25));
+    return m;
+  }
+});
+</script>
+<a href="3d-showcase.html" style="position:fixed;bottom:16px;right:16px;z-index:999;background:rgba(8,10,16,0.9);color:#D6B26E;border:1px solid rgba(214,178,110,0.45);padding:8px 14px;border-radius:999px;font:600 12px/1 system-ui,sans-serif;text-decoration:none;backdrop-filter:blur(8px);box-shadow:0 8px 24px rgba(0,0,0,0.4)">&larr; 3D Showcase</a>
+</body>
+</html>
